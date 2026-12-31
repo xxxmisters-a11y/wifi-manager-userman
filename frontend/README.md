@@ -33,6 +33,8 @@ Dua gaya konfigurasi didukung:
 - **Langsung** ke backend: `NEXT_PUBLIC_API_URL=http://localhost:3050/api/v1`
 - **Proxy Next.js** (default proyek ini): `NEXT_PUBLIC_API_URL=/api/proxy` — permintaan diteruskan ke backend lewat rewrite di `next.config.ts` (menghindari masalah CORS).
 
+Untuk gaya proxy, tujuan rewrite diatur lewat `BACKEND_INTERNAL_URL` (default `http://127.0.0.1:3050`; dibaca saat `next build`, jadi mengubahnya perlu build ulang). Di VPS nilainya diisi otomatis oleh `../deploy/install-vps.sh`.
+
 Backend harus berjalan dulu (lihat `../backend/README.md`).
 
 ### Akun uji
