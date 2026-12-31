@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order — GoPay Gateway</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Order</h1>
+        <div class="sub">Semua order beserta status pembayarannya</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="row" style="margin-bottom:14px">
+        <input type="search" id="q" placeholder="Cari ID order, ref, atau nominal…" style="max-width:320px" />
+        <select id="status" style="max-width:170px">
+          <option value="all">Semua status</option>
+          <option value="pending">Menunggu</option>
+          <option value="paid">Lunas</option>
+          <option value="expired">Kedaluwarsa</option>
+          <option value="cancelled">Dibatalkan</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn ghost small" id="btn-reload">Muat ulang</button>
+      </div>
+      <div id="orders-host"></div>
+      <div class="pager">
+        <span class="info" id="page-info"></span>
+        <button class="btn ghost small" id="prev">← Sebelumnya</button>
+        <button class="btn ghost small" id="next">Berikutnya →</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Pembayaran Masuk</h2></div>
+      <div id="payments-host"></div>
+    </section>
+  </main>
+
+  <div id="modal-host"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/orders.js"></script>
+</body>
+</html>

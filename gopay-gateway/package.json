@@ -1,0 +1,39 @@
+{
+  "name": "gopay-gateway",
+  "version": "2.0.0",
+  "description": "Gateway QRIS dinamis + verifikasi pembayaran GoBiz untuk produksi",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "start:admin": "node --disable-warning=ExperimentalWarning admin-server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "dev:admin": "node --disable-warning=ExperimentalWarning --watch admin-server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/*.test.js\"",
+    "test:watch": "node --disable-warning=ExperimentalWarning --test --watch \"tests/*.test.js\"",
+    "login": "node login-otp.js",
+    "monitor": "node monitor-session.js",
+    "hash-password": "node admin-hash.js",
+    "reset-admin": "node --disable-warning=ExperimentalWarning reset-admin.js",
+    "check": "node --check server.js && node --check admin-server.js"
+  },
+  "keywords": [
+    "qris",
+    "gopay",
+    "gobiz",
+    "payment-gateway",
+    "indonesia"
+  ],
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.8",
+    "express": "^5.3.0",
+    "gobiz-pay": "^1.0.1",
+    "qrcode": "^1.5.4"
+  }
+}

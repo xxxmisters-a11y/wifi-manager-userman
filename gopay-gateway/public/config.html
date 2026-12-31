@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konfigurasi — GoPay Gateway</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Konfigurasi</h1>
+        <div class="sub">Perubahan tersimpan di database dan berlaku tanpa restart</div>
+      </div>
+    </div>
+
+    <div id="banners"></div>
+
+    <section class="grid cols-2">
+      <div class="panel">
+        <div class="panel-head"><h2>QRIS Statis</h2></div>
+        <div id="qris-info"></div>
+        <form id="form-qris" style="margin-top:12px">
+          <label class="field" for="qris">QRIS string baru <span class="opt">(kosongkan jika tidak diubah)</span></label>
+          <textarea id="qris" rows="4" placeholder="000201010211...6304XXXX"></textarea>
+          <div class="hint">Harus berupa QRIS statis (tag 01 = 11). Checksum CRC akan diverifikasi sebelum disimpan.</div>
+          <button type="submit" class="btn" id="btn-qris" style="margin-top:12px">Simpan QRIS</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>API Key Gateway</h2></div>
+        <div class="table-wrap" style="border:none">
+          <table>
+            <tbody>
+              <tr><td style="color:var(--text-mute);width:170px">Aktif</td><td class="mono" id="api-key-masked">–</td></tr>
+              <tr><td style="color:var(--text-mute)">Sumber</td><td id="api-key-source">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <form id="form-apikey" style="margin-top:12px">
+          <label class="field" for="api_key">API key baru <span class="opt">(min 32 karakter)</span></label>
+          <input type="text" id="api_key" placeholder="minimal 32 karakter acak" autocomplete="off" />
+          <div class="hint">Semua klien harus langsung memakai key baru. Key lama berhenti bekerja seketika.</div>
+          <button type="submit" class="btn" id="btn-apikey" style="margin-top:12px">Ganti API Key</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="grid cols-2" style="margin-top:14px">
+      <div class="panel">
+        <div class="panel-head"><h2>Notifikasi Telegram</h2></div>
+        <div id="tg-info"></div>
+        <form id="form-telegram" style="margin-top:12px">
+          <label class="field" for="tg_token">Bot token <span class="opt">(kosongkan jika tidak diubah)</span></label>
+          <input type="text" id="tg_token" placeholder="123456789:AA..." autocomplete="off" />
+          <label class="field" for="tg_chat">Chat ID</label>
+          <input type="text" id="tg_chat" placeholder="-1001234567890" autocomplete="off" />
+          <div class="row" style="margin-top:12px">
+            <button type="submit" class="btn" id="btn-tg">Simpan</button>
+            <button type="button" class="btn ghost" id="btn-tg-test">Kirim uji</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Keamanan</h2></div>
+        <form id="form-password">
+          <label class="field" for="current_password">Password saat ini</label>
+          <input type="password" id="current_password" required autocomplete="current-password" />
+          <label class="field" for="new_password">Password baru <span class="opt">(min 8 karakter)</span></label>
+          <input type="password" id="new_password" minlength="8" required autocomplete="new-password" />
+          <label class="field" for="confirm_password">Konfirmasi password baru</label>
+          <input type="password" id="confirm_password" minlength="8" required autocomplete="new-password" />
+          <button type="submit" class="btn" id="btn-password" style="margin-top:12px">Ganti Password</button>
+          <div class="hint">Setelah ganti password, semua sesi admin dicabut dan Anda harus login ulang.</div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Webhook</h2></div>
+      <div id="wh-info"></div>
+      <form id="form-webhook" style="margin-top:12px;max-width:520px">
+        <label class="field" for="webhook_secret">Signing secret <span class="opt">(min 16 karakter, kosongkan untuk menghapus)</span></label>
+        <input type="text" id="webhook_secret" placeholder="rahasia-untuk-hmac" autocomplete="off" />
+        <div class="hint">Setiap webhook akan menyertakan header <code class="inline">X-Gateway-Signature: sha256=&lt;hmac&gt;</code>.</div>
+        <button type="submit" class="btn" id="btn-webhook" style="margin-top:12px">Simpan Secret</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>API Key Tambahan</h2><span class="spacer"></span><button class="btn ghost small" id="btn-new-key">Buat key baru</button></div>
+      <div id="keys-host"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Audit Log</h2><span class="spacer"></span><button class="btn ghost small" id="btn-audit">Muat ulang</button></div>
+      <div id="audit-host"></div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/config.js"></script>
+</body>
+</html>

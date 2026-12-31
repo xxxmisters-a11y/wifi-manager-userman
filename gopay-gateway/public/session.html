@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Session — GoPay Gateway</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Login Session GoPay</h1>
+        <div class="sub">Perbarui token saat session kedaluwarsa atau dicabut</div>
+      </div>
+    </div>
+
+    <div id="banners"></div>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Status Session</h2><span class="spacer"></span><button class="btn ghost small" id="btn-check">Cek sekarang</button></div>
+      <div class="table-wrap" style="border:none">
+        <table>
+          <tbody>
+            <tr><td style="color:var(--text-mute);width:220px">Token</td><td id="s-token">–</td></tr>
+            <tr><td style="color:var(--text-mute)">Dicek pada</td><td id="s-checked">–</td></tr>
+            <tr><td style="color:var(--text-mute)">Cache file</td><td id="s-cache">–</td></tr>
+            <tr><td style="color:var(--text-mute)">Poller pembayaran</td><td id="s-poller">–</td></tr>
+            <tr><td style="color:var(--text-mute)">OTP tertunda</td><td id="s-otp">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid cols-2" style="margin-top:14px">
+      <div class="panel">
+        <div class="panel-head"><h2>1 · Kirim OTP</h2></div>
+        <form id="form-request">
+          <label class="field" for="phone">Nomor HP GoPay Merchant</label>
+          <input type="text" id="phone" inputmode="numeric" placeholder="85123456789" required />
+          <div class="hint">Tanpa angka 0 di depan. Kode negara 62 otomatis ditambahkan.</div>
+          <button type="submit" class="btn block" id="btn-otp" style="margin-top:14px">Kirim OTP</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>2 · Verifikasi OTP</h2></div>
+        <form id="form-verify">
+          <label class="field" for="otp">Kode OTP</label>
+          <input type="text" id="otp" inputmode="numeric" placeholder="123456" required />
+          <div class="hint">Setelah berhasil, token baru langsung dipakai tanpa restart gateway.</div>
+          <button type="submit" class="btn block" id="btn-verify" style="margin-top:14px">Verifikasi &amp; Aktifkan</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Bantuan</h2></div>
+      <p class="hint" style="margin-top:0">
+        Session GoPay bisa dicabut kapan saja oleh pihak Gojek. Gateway akan menandai kondisi ini di
+        dashboard dan mengirim alert Telegram. Login ulang lewat form di atas atau lewat terminal:
+        <code class="inline">node login-otp.js</code>
+      </p>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/session.js"></script>
+</body>
+</html>

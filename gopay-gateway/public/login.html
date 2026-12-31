@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — GoPay Gateway</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <span class="brand"><span class="dot"></span>GoPay Gateway</span>
+      <h1 id="title">Masuk</h1>
+      <div class="sub" id="subtitle">Panel administrasi gateway</div>
+
+      <form id="form-login">
+        <label class="field" for="username">Username</label>
+        <input type="text" id="username" required autocomplete="username" />
+
+        <label class="field" for="password">Password</label>
+        <input type="password" id="password" required autocomplete="current-password" />
+
+        <button type="submit" class="btn block" id="btn-submit" style="margin-top:18px">Masuk</button>
+      </form>
+
+      <form id="form-setup" class="hidden">
+        <label class="field" for="setup_username">Username admin</label>
+        <input type="text" id="setup_username" value="admin" autocomplete="username" />
+
+        <label class="field" for="setup_password">Password <span class="opt">(min 8 karakter)</span></label>
+        <input type="password" id="setup_password" minlength="8" required autocomplete="new-password" />
+
+        <label class="field" for="setup_confirm">Konfirmasi password</label>
+        <input type="password" id="setup_confirm" minlength="8" required autocomplete="new-password" />
+
+        <button type="submit" class="btn block" id="btn-setup" style="margin-top:18px">Buat Admin</button>
+        <div class="hint">Setup hanya tersedia selama belum ada password admin tersimpan.</div>
+      </form>
+
+      <div class="hint" id="hint" style="margin-top:18px">
+        Panel hanya dapat diakses dari <code class="inline">127.0.0.1</code>. Gunakan SSH tunnel untuk akses jauh.
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+  <script src="/js/common.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

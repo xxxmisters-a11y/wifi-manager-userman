@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log — GoPay Gateway</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Log</h1>
+        <div class="sub">Cuplikan 256KB terakhir dari setiap file log</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="row" style="margin-bottom:14px">
+        <select id="file" style="max-width:300px"></select>
+        <label class="row" style="gap:6px;font-size:13px;color:var(--text-dim)">
+          <input type="checkbox" id="autorefresh" style="width:auto" /> Auto-refresh
+        </label>
+        <label class="row" style="gap:6px;font-size:13px;color:var(--text-dim)">
+          <input type="checkbox" id="errors-only" style="width:auto" /> Hanya ERROR/WARN
+        </label>
+        <span class="spacer"></span>
+        <button class="btn ghost small" id="btn-load">Muat</button>
+      </div>
+      <pre class="log" id="content">(pilih file lalu klik Muat)</pre>
+      <div class="hint" id="log-meta"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Alert Terbuka</h2><span class="spacer"></span><button class="btn ghost small" id="btn-alerts">Muat ulang</button></div>
+      <div id="alerts-host"></div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/logs.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — GoPay Gateway</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <div class="sub" id="last-update">Memuat status…</div>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn ghost small" id="btn-refresh">Refresh</button>
+      <button class="btn warn small" id="btn-restart">Restart Gateway</button>
+    </div>
+
+    <div id="banners"></div>
+
+    <section class="grid cols-4" id="stats">
+      <div class="stat"><div class="label">Order hari ini</div><div class="value" id="s-orders">–</div><div class="hint" id="s-orders-hint"></div></div>
+      <div class="stat"><div class="label">Pendapatan hari ini</div><div class="value" id="s-today">–</div><div class="hint" id="s-today-hint"></div></div>
+      <div class="stat"><div class="label">Menunggu bayar</div><div class="value" id="s-pending">–</div><div class="hint" id="s-pending-hint"></div></div>
+      <div class="stat"><div class="label">Total lunas</div><div class="value" id="s-paid">–</div><div class="hint" id="s-paid-hint"></div></div>
+    </section>
+
+    <section class="grid cols-2" style="margin-top:14px">
+      <div class="panel">
+        <div class="panel-head"><h2>Status Layanan</h2></div>
+        <div class="table-wrap" style="border:none">
+          <table>
+            <tbody>
+              <tr><td style="color:var(--text-mute)">Gateway</td><td id="gw-status" class="num">–</td></tr>
+              <tr><td style="color:var(--text-mute)">Session GoPay</td><td id="sess-status" class="num">–</td></tr>
+              <tr><td style="color:var(--text-mute)">Poller pembayaran</td><td id="poll-status" class="num">–</td></tr>
+              <tr><td style="color:var(--text-mute)">Terakhir terima pembayaran</td><td id="poll-last" class="num">–</td></tr>
+              <tr><td style="color:var(--text-mute)">Telegram alert</td><td id="tg-status" class="num">–</td></tr>
+              <tr><td style="color:var(--text-mute)">File session cache</td><td id="cache-status" class="num">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Webhook</h2><span class="spacer"></span><a class="small" href="/orders.html">Lihat order</a></div>
+        <div class="grid cols-3" style="gap:10px">
+          <div class="stat" style="padding:12px"><div class="label">Pending</div><div class="value small" id="wh-pending">–</div></div>
+          <div class="stat" style="padding:12px"><div class="label">Terkirim</div><div class="value small" id="wh-delivered">–</div></div>
+          <div class="stat" style="padding:12px"><div class="label">Gagal</div><div class="value small" id="wh-failed">–</div></div>
+        </div>
+        <div id="wh-unmatched" class="hint" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:14px">
+      <div class="panel-head"><h2>Order Terbaru</h2><span class="spacer"></span><a class="small" href="/orders.html">Semua order →</a></div>
+      <div id="recent"></div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

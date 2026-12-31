@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Secrets & runtime state — never commit these
+.env
+.env.local
+.gobiz-cache.json
+.gobiz-cache.json.bak
+
+# Database
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Logs
+logs/
+*.log
+
+# Temp / scratch
+tmp/
+.tmp-test.db*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
