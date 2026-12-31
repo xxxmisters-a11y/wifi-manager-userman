@@ -1,0 +1,44 @@
+'use client';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { useState, useEffect } from 'react';
+import { useAuthStore } from '@/store/auth';
+import { api, setAccessToken } from '@/lib/api';
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 30_000,
+            retry: 1,
+            refetchOnWindowFocus: false,
+          },
+        },
+      })
+  );
+
+  const { isAuthenticated, fetchMe } = useAuthStore();
+
+  // Bootstrap: saat pertama load, coba refresh token untuk dapat access token baru
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await api.post('/auth/refresh');
+        setAccessToken(res.data.data.accessToken);
+        await fetchMe();
+      } catch {
+        // belum login
+      }
+    })();
+  }, [fetchMe]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      {children}
+      <ReactQueryDevtools initialIsOpen={false} />
+    </QueryClientProvider>
+  );
+}

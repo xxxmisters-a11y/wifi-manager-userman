@@ -1,0 +1,81 @@
+# =====================================================
+# Secrets — JANGAN pernah di-commit
+# =====================================================
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# =====================================================
+# Dependencies
+# =====================================================
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# =====================================================
+# Build output
+# =====================================================
+backend/dist/
+frontend/.next/
+frontend/out/
+frontend/build/
+*.tsbuildinfo
+
+# =====================================================
+# Runtime data / state (bisa berisi data pelanggan)
+# =====================================================
+backend/uploads/
+gopay-gateway/data/
+gopay-gateway/.gobiz-cache.json
+gopay-gateway/.gobiz-cache.json.bak
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# =====================================================
+# Logs
+# =====================================================
+*.log
+gopay-gateway/logs/
+
+# =====================================================
+# Backups lokal (dump DB + arsip kode)
+# =====================================================
+backups/
+.frontend-git-legacy-backup/
+
+# =====================================================
+# Binary besar / redistribusi pihak ketiga
+# =====================================================
+redis/
+*.zip
+
+# =====================================================
+# File scratch / catatan lokal
+# =====================================================
+gopay-gateway-uji.txt
+backend/.portal-trx.txt
+backend/.*.py
+backend/.*.py.tmp
+
+# =====================================================
+# Tooling / OS / editor
+# =====================================================
+.zcode/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.pem
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+/coverage
