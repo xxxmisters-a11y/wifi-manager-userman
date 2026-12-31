@@ -24,11 +24,14 @@ export default function AdminVouchers() {
   const syncMutation = useMutation({
     mutationFn: async () => {
       const res = await api.post('/vouchers/sync-usage');
-      return res.data.data as { markedUsed: number; soldChecked: number };
+      return res.data.data as { markedUsed: number; soldChecked: number; physicalChecked: number };
     },
     onSuccess: (d) => {
-      toast.success(`${d.markedUsed} voucher ditandai Digunakan (dari ${d.soldChecked} terjual)`);
+      toast.success(
+        `${d.markedUsed} voucher ditandai Digunakan (diperiksa: ${d.soldChecked} terjual, ${d.physicalChecked} fisik)`
+      );
       queryClient.invalidateQueries({ queryKey: ['admin-voucher-batches'] });
+      queryClient.invalidateQueries({ queryKey: ['batch-vouchers'] });
     },
     onError: (err: any) => {
       toast.error(err?.response?.data?.message || 'Gagal sinkron — pastikan router terhubung');

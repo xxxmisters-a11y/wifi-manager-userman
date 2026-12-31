@@ -67,6 +67,7 @@ export function BatchVoucherDialog({ batchId, isOpen, onClose }: Props) {
             <option value="ALL">Semua</option>
             <option value="AVAILABLE">Tersedia</option>
             <option value="SOLD">Terjual</option>
+            <option value="USED">Digunakan</option>
           </select>
           <div className="flex-1" />
           <Button variant="outline" size="sm" onClick={() => window.print()} className="hidden md:flex">
