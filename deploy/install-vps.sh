@@ -330,8 +330,9 @@ EOF
 build_backend() {
   log "Backend: dependensi, Prisma, migrasi, build…"
   as_app_dir backend "npm ci --no-audit --no-fund"
-  as_app_dir backend "npx prisma generate"
   as_app_dir backend "npx prisma migrate deploy"
+  # Setelah migrasi: client di-generate ulang (npm ci juga sudah lewat postinstall)
+  as_app_dir backend "npx prisma generate"
   as_app_dir backend "npm run build"
 }
 
