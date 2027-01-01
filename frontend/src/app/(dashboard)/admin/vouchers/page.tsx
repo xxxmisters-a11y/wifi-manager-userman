@@ -24,11 +24,13 @@ export default function AdminVouchers() {
   const syncMutation = useMutation({
     mutationFn: async () => {
       const res = await api.post('/vouchers/sync-usage');
-      return res.data.data as { markedUsed: number; soldChecked: number; physicalChecked: number };
+      // physicalChecked belum ada di backend versi lama → jangan tampilkan "undefined"
+      return res.data.data as { markedUsed: number; soldChecked: number; physicalChecked?: number };
     },
     onSuccess: (d) => {
+      const fisik = typeof d.physicalChecked === 'number' ? `, ${d.physicalChecked} fisik` : '';
       toast.success(
-        `${d.markedUsed} voucher ditandai Digunakan (diperiksa: ${d.soldChecked} terjual, ${d.physicalChecked} fisik)`
+        `${d.markedUsed} voucher ditandai Digunakan (diperiksa: ${d.soldChecked} terjual${fisik})`
       );
       queryClient.invalidateQueries({ queryKey: ['admin-voucher-batches'] });
       queryClient.invalidateQueries({ queryKey: ['batch-vouchers'] });
