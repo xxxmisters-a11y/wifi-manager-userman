@@ -540,7 +540,7 @@ export const transactionService = {
 
       await tx.pppoeSubscription.update({
         where: { id: pppoeSubId },
-        data: { status: 'ACTIVE', dueDate: newDueDate, suspendedAt: null },
+        data: { status: 'ACTIVE', dueDate: newDueDate, suspendedAt: null, terminatedAt: null, terminationReason: null },
       });
     } else if (type === 'PPPOE_NEW') {
       const newDueDate = new Date();
@@ -548,7 +548,7 @@ export const transactionService = {
 
       await tx.pppoeSubscription.update({
         where: { id: pppoeSubId },
-        data: { status: 'ACTIVE', dueDate: newDueDate, suspendedAt: null },
+        data: { status: 'ACTIVE', dueDate: newDueDate, suspendedAt: null, terminatedAt: null, terminationReason: null },
       });
     }
   },

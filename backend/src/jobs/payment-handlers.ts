@@ -193,7 +193,7 @@ Terima kasih!`,
 
         await tx.pppoeSubscription.update({
           where: { id: sub.id },
-          data: { status: 'ACTIVE', dueDate: newDueDate, suspendedAt: null },
+          data: { status: 'ACTIVE', dueDate: newDueDate, suspendedAt: null, terminatedAt: null, terminationReason: null },
         });
         await tx.transaction.update({
           where: { id: transactionId },
@@ -241,7 +241,7 @@ Terima kasih!`,
 
         await tx.pppoeSubscription.update({
           where: { id: sub2.id },
-          data: { status: 'ACTIVE', dueDate: newDueDate, suspendedAt: null },
+          data: { status: 'ACTIVE', dueDate: newDueDate, suspendedAt: null, terminatedAt: null, terminationReason: null },
         });
         await tx.pppoeInvoice.update({
           where: { id: invoice.id },

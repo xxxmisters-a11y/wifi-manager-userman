@@ -20,6 +20,7 @@ function statusBadge(s: string) {
   if (s === 'PAID') return <Badge className="bg-green-500">Lunas</Badge>;
   if (s === 'PAID_LATE') return <Badge className="bg-green-500">Lunas (Terlambat)</Badge>;
   if (s === 'PENDING') return <Badge variant="outline" className="text-orange-500 border-orange-500">Belum Bayar</Badge>;
+  if (s === 'CANCELLED') return <Badge variant="secondary">Dibatalkan</Badge>;
   return <Badge variant="secondary">{s}</Badge>;
 }
 

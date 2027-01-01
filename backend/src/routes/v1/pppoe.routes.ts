@@ -20,8 +20,14 @@ pppoeRouter.get('/subscriptions/all', adminOnly, asyncHandler(pppoeController.li
 // R5: export Excel daftar langganan
 pppoeRouter.get('/subscriptions/export', adminOnly, asyncHandler(pppoeController.exportSubscriptions));
 
+// Kelola langganan oleh admin: hentikan / hapus / aktifkan ulang
+pppoeRouter.post('/subscriptions/:id/terminate', adminOnly, asyncHandler(pppoeController.terminateSubscription));
+pppoeRouter.post('/subscriptions/:id/reactivate', adminOnly, asyncHandler(pppoeController.reactivateSubscription));
+pppoeRouter.delete('/subscriptions/:id', adminOnly, asyncHandler(pppoeController.deleteSubscription));
+
 // Admin trigger cron manual
 pppoeRouter.post('/cron/suspend', adminOnly, asyncHandler(pppoeController.triggerSuspend));
+pppoeRouter.post('/cron/auto-terminate', adminOnly, asyncHandler(pppoeController.triggerAutoTerminate));
 pppoeRouter.post('/cron/reminder', adminOnly, asyncHandler(pppoeController.triggerReminder));
 
 // ===== Customer (pemilik) =====

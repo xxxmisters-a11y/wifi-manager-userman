@@ -36,6 +36,8 @@ interface AppSettings {
   qrisActiveMinutes: number;
   cashExpiresDays: number;
   pppoeReminderDays: number;
+  pppoeAutoTerminateDays: number;
+  invoiceMaxReminders: number;
   chatEnabled: boolean;
   voucherCleanupEnabled: boolean;
   voucherCleanupDays: number;
@@ -537,6 +539,29 @@ export default function AdminSettings() {
                 onChange={(e) => set('pppoeReminderDays', num(e.target.value))}
               />
               <p className="text-xs text-muted-foreground">Notifikasi pengingat dikirim harian pada rentang ini.</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Hentikan Otomatis jika Tak Dibayar (hari)</Label>
+              <Input
+                inputMode="numeric"
+                value={form.pppoeAutoTerminateDays}
+                onChange={(e) => set('pppoeAutoTerminateDays', num(e.target.value))}
+              />
+              <p className="text-xs text-muted-foreground">
+                Langganan yang lewat jatuh tempo selama ini dihentikan otomatis: akun router dinonaktifkan,
+                tagihan dibatalkan, dan pengingat berhenti. 0 = nonaktif.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label>Maksimal Pengingat per Tagihan</Label>
+              <Input
+                inputMode="numeric"
+                value={form.invoiceMaxReminders}
+                onChange={(e) => set('invoiceMaxReminders', num(e.target.value))}
+              />
+              <p className="text-xs text-muted-foreground">
+                Setelah sebanyak ini, tagihan yang belum dibayar tidak lagi diingatkan via WhatsApp. 0 = tanpa batas.
+              </p>
             </div>
             <div className="space-y-2">
               <Label>Buat Tagihan PPPoE (hari sebelum tempo)</Label>

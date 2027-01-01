@@ -1,6 +1,6 @@
 export type Role = 'ADMIN' | 'RESELLER' | 'CUSTOMER';
 export type VoucherStatus = 'AVAILABLE' | 'SOLD' | 'USED' | 'EXPIRED' | 'DISABLED';
-export type PppoeStatus = 'ACTIVE' | 'EXPIRED' | 'SUSPENDED';
+export type PppoeStatus = 'ACTIVE' | 'EXPIRED' | 'SUSPENDED' | 'TERMINATED';
 
 export interface User {
   id: string;
@@ -62,8 +62,10 @@ export interface PppoeSubscription {
   username: string;
   profileId: string;
   dueDate: string;
-  status: 'ACTIVE' | 'EXPIRED' | 'SUSPENDED';
+  status: PppoeStatus;
   suspendedAt?: string;
+  terminatedAt?: string | null;
+  terminationReason?: string | null;
   createdAt: string;
   user?: { id: string; username: string; fullName?: string; email?: string };
   profile?: PppoeProfile;

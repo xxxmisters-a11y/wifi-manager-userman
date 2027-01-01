@@ -54,6 +54,10 @@ export const SETTING_DEFAULTS = {
   wahaApiKey: '',
   // Tagihan PPPoE: dibuat berapa hari sebelum jatuh tempo
   invoiceGenerateDays: 7,
+  // Langganan PPPoE lewat jatuh tempo berapa hari lalu dihentikan otomatis (0 = mati)
+  pppoeAutoTerminateDays: 30,
+  // Maksimal pengingat WA per tagihan PENDING (0 = tanpa batas)
+  invoiceMaxReminders: 4,
   // Portal publik untuk pengguna WiFi (tanpa akun)
   portalEnabled: false,
   portalBuyEnabled: true,

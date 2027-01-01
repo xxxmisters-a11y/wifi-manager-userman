@@ -217,6 +217,137 @@ Perpanjang di aplikasi untuk mengaktifkan kembali.`
     return { total: expired.length, suspended };
   },
 
+  // ===== Hentikan / hapus / aktifkan ulang =====
+  /**
+   * Hentikan langganan: akun di router dinonaktifkan, semua tagihan PENDING dibatalkan
+   * (sehingga reminder WA berhenti), status → TERMINATED. Record tetap disimpan.
+   */
+  async terminateSubscription(id: string, reason: string) {
+    const sub = await prisma.pppoeSubscription.findUnique({ where: { id } });
+    if (!sub) throw new AppError('Langganan tidak ditemukan', 404);
+    if (sub.status === 'TERMINATED') throw new AppError('Langganan sudah dihentikan', 409);
+
+    // User UM yang sudah tidak ada di router tidak menghalangi penghentian
+    try {
+      await userManagerService.disableUser(sub.username);
+    } catch (err: any) {
+      if (err?.statusCode !== 404) throw err;
+      logger.warn({ username: sub.username }, 'User UM tidak ditemukan saat terminate — lanjut');
+    }
+
+    const cancelled = await prisma.pppoeInvoice.updateMany({
+      where: { subscriptionId: id, status: 'PENDING' },
+      data: { status: 'CANCELLED' },
+    });
+
+    // Transaksi yang masih menunggu (tunai belum dikonfirmasi / QRIS aktif) ikut dibatalkan
+    // agar tidak ada pembayaran yang dikonfirmasi untuk layanan yang sudah dihentikan.
+    const cancelledTrx = await prisma.transaction.updateMany({
+      where: { pppoeSubId: id, status: 'PENDING' },
+      data: { status: 'CANCELLED', failureReason: 'Langganan dihentikan' },
+    });
+
+    const now = new Date();
+    await prisma.pppoeSubscription.update({
+      where: { id },
+      data: { status: 'TERMINATED', terminatedAt: now, terminationReason: reason.slice(0, 191) },
+    });
+
+    await prisma.notification.create({
+      data: {
+        userId: sub.userId,
+        type: 'SYSTEM',
+        title: 'Langganan PPPoE Dihentikan',
+        message: `Langganan ${sub.username} telah dihentikan. Tagihan yang belum dibayar dibatalkan dan tidak ada lagi pengingat.`,
+        data: { subscriptionId: id, reason },
+      },
+    });
+    wahaService
+      .sendToUser(
+        sub.userId,
+        `Halo! Layanan PPPoE ${sub.username} telah dihentikan.\nTagihan yang belum dibayar dibatalkan. Jika ingin berlangganan lagi, silakan hubungi admin. Terima kasih. 🙏`
+      )
+      .catch(() => {});
+
+    logger.info({ subscriptionId: id, username: sub.username, reason, cancelled: cancelled.count, cancelledTrx: cancelledTrx.count }, 'PPPoE terminated');
+    return { subscriptionId: id, username: sub.username, cancelledInvoices: cancelled.count, cancelledTransactions: cancelledTrx.count };
+  },
+
+  /**
+   * Hapus langganan permanen: user dihapus dari router + record DB.
+   * Riwayat transaksi tetap disimpan (pppoeSubId di-null-kan); tagihan ikut terhapus.
+   */
+  async deleteSubscription(id: string) {
+    const sub = await prisma.pppoeSubscription.findUnique({ where: { id } });
+    if (!sub) throw new AppError('Langganan tidak ditemukan', 404);
+
+    await userManagerService.removeUser(sub.username);
+    await prisma.pppoeSubscription.delete({ where: { id } });
+
+    logger.info({ subscriptionId: id, username: sub.username }, 'PPPoE subscription deleted');
+    return { subscriptionId: id, username: sub.username };
+  },
+
+  /** Aktifkan ulang langganan yang ditangguhkan/dihentikan: masa aktif baru dari sekarang */
+  async reactivateSubscription(id: string) {
+    const sub = await prisma.pppoeSubscription.findUnique({
+      where: { id },
+      include: { profile: { select: { name: true, validityDays: true } } },
+    });
+    if (!sub) throw new AppError('Langganan tidak ditemukan', 404);
+    if (sub.status === 'ACTIVE') throw new AppError('Langganan sudah aktif', 409);
+
+    await userManagerService.enableUser(sub.username);
+
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + sub.profile.validityDays);
+    await prisma.pppoeSubscription.update({
+      where: { id },
+      data: { status: 'ACTIVE', dueDate, suspendedAt: null, terminatedAt: null, terminationReason: null },
+    });
+
+    await prisma.notification.create({
+      data: {
+        userId: sub.userId,
+        type: 'PPPOE_ACTIVATED',
+        title: 'Langganan PPPoE Aktif Kembali',
+        message: `Langganan ${sub.username} aktif kembali hingga ${dueDate.toLocaleDateString('id-ID')}.`,
+        data: { subscriptionId: id },
+      },
+    });
+    logger.info({ subscriptionId: id, username: sub.username }, 'PPPoE reactivated');
+    return { subscriptionId: id, username: sub.username, dueDate };
+  },
+
+  /**
+   * Hentikan otomatis langganan yang lewat jatuh tempo lebih dari
+   * `pppoeAutoTerminateDays` hari (0 = fitur mati). Dijalankan cron harian.
+   */
+  async autoTerminateOverdue() {
+    const days = await settingsService.getNumber('pppoeAutoTerminateDays');
+    if (days <= 0) return { enabled: false, checked: 0, terminated: 0, failed: 0 };
+
+    const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const subs = await prisma.pppoeSubscription.findMany({
+      where: { status: { not: 'TERMINATED' }, dueDate: { lt: cutoff } },
+      select: { id: true },
+    });
+
+    const reason = `Tidak dibayar lebih dari ${days} hari setelah jatuh tempo`;
+    let terminated = 0;
+    let failed = 0;
+    for (const sub of subs) {
+      try {
+        await this.terminateSubscription(sub.id, reason);
+        terminated++;
+      } catch (err) {
+        failed++;
+        logger.error({ err, subscriptionId: sub.id }, 'Gagal auto-terminate PPPoE');
+      }
+    }
+    return { enabled: true, checked: subs.length, terminated, failed };
+  },
+
   // ===== Reminder Jatuh Tempo =====
   async sendDueReminders() {
     const now = new Date();

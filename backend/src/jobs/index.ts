@@ -26,6 +26,16 @@ export function registerCronJobs() {
     }
   });
 
+  // 1b. Hentikan otomatis langganan yang tak dibayar > N hari setelah jatuh tempo
+  cron.schedule('20 5 * * *', async () => {
+    try {
+      const result = await pppoeService.autoTerminateOverdue();
+      if (result.enabled && result.checked > 0) logger.info(result, 'Auto-terminate PPPoE selesai');
+    } catch (err) {
+      logger.error({ err }, 'Auto-terminate PPPoE error');
+    }
+  });
+
   // 2. Reminder: setiap hari jam 09:00
   cron.schedule('0 9 * * *', async () => {
     logger.info('⏰ Running reminder cron');

@@ -56,40 +56,64 @@ export const invoiceService = {
     return { checked: subs.length, created };
   },
 
-  /** Pengingat WA untuk tagihan PENDING yang mendekati/lewat jatuh tempo */
+  /**
+   * Pengingat WA untuk tagihan PENDING yang mendekati/lewat jatuh tempo.
+   * Dibatasi `invoiceMaxReminders` kali per tagihan (0 = tanpa batas), dan tidak dikirim
+   * untuk langganan yang sudah dihentikan — supaya pelanggan tidak dibanjiri tagihan lama.
+   */
   async remindUnpaid() {
     const now = new Date();
     const soon = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+    const max = await settingsService.getNumber('invoiceMaxReminders');
 
     const pending = await prisma.pppoeInvoice.findMany({
-      where: { status: 'PENDING', dueDate: { lte: soon } },
+      where: {
+        status: 'PENDING',
+        dueDate: { lte: soon },
+        subscription: { status: { not: 'TERMINATED' } },
+        ...(max > 0 ? { remindCount: { lt: max } } : {}),
+      },
       include: {
         subscription: { select: { username: true } },
       },
       take: 100,
     });
 
+    let reminded = 0;
     for (const inv of pending) {
       const overdue = inv.dueDate < now;
       const periodeLabel = inv.period.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-      wahaService
-        .sendToUser(
+      let sent = false;
+      try {
+        sent = await wahaService.sendToUser(
           inv.userId,
           overdue
             ? `⚠️ Tagihan PPPoE ${inv.subscription.username} periode ${periodeLabel} (Rp${Number(inv.amount).toLocaleString('id-ID')}) telah lewat jatuh tempo. Segera bayar agar layanan tidak ditangguhkan.`
             : `Pengingat 💡 Tagihan PPPoE ${inv.subscription.username} periode ${periodeLabel} (Rp${Number(inv.amount).toLocaleString('id-ID')}) jatuh tempo ${inv.dueDate.toLocaleDateString('id-ID')}. Bayar via aplikasi ya.`
-        )
-        .catch(() => {});
+        );
+      } catch {
+        sent = false;
+      }
+      if (!sent) continue;
+      reminded++;
+      await prisma.pppoeInvoice.update({
+        where: { id: inv.id },
+        data: { remindCount: { increment: 1 }, lastRemindedAt: now },
+      });
     }
 
-    return { reminded: pending.length };
+    return { reminded, skipped: pending.length - reminded };
   },
 
   /** R3: ringkasan tagihan lewat tempo (untuk dialog konfirmasi reminder massal) */
   async overdueSummary() {
     const now = new Date();
     const overdue = await prisma.pppoeInvoice.findMany({
-      where: { status: 'PENDING', dueDate: { lt: now } },
+      where: {
+        status: 'PENDING',
+        dueDate: { lt: now },
+        subscription: { status: { not: 'TERMINATED' } },
+      },
       include: { user: { select: { id: true, username: true, phone: true } } },
     });
     const byUser = new Map<string, { username: string; hasPhone: boolean; count: number; amount: number }>();
@@ -112,7 +136,11 @@ export const invoiceService = {
   async remindOverdueNow(): Promise<{ sent: number; failed: number }> {
     const now = new Date();
     const overdue = await prisma.pppoeInvoice.findMany({
-      where: { status: 'PENDING', dueDate: { lt: now } },
+      where: {
+        status: 'PENDING',
+        dueDate: { lt: now },
+        subscription: { status: { not: 'TERMINATED' } },
+      },
       include: {
         subscription: { select: { username: true } },
         user: { select: { id: true, username: true, fullName: true, phone: true } },

@@ -43,6 +43,30 @@ export function useCreatePppoe() {
   });
 }
 
+/** Aksi admin pada langganan: hentikan (dengan alasan), hapus permanen, aktifkan ulang */
+export function usePppoeSubscriptionActions() {
+  const queryClient = useQueryClient();
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['pppoe-subscriptions'] });
+    queryClient.invalidateQueries({ queryKey: ['invoices'] });
+  };
+  return {
+    terminate: useMutation({
+      mutationFn: async ({ id, reason }: { id: string; reason: string }) =>
+        (await api.post(`/pppoe/subscriptions/${id}/terminate`, { reason })).data.data,
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({
+      mutationFn: async (id: string) => (await api.delete(`/pppoe/subscriptions/${id}`)).data.data,
+      onSuccess: invalidate,
+    }),
+    reactivate: useMutation({
+      mutationFn: async (id: string) => (await api.post(`/pppoe/subscriptions/${id}/reactivate`)).data.data,
+      onSuccess: invalidate,
+    }),
+  };
+}
+
 // Hook untuk mencari user (Customer) menggunakan endpoint admin users
 export function useCustomers(search: string) {
   return useQuery({

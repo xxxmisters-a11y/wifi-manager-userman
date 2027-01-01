@@ -31,6 +31,8 @@ const updateSettingsSchema = z.object({
   wahaSession: z.string().max(60).optional(),
   wahaApiKey: z.string().max(120).optional(),
   invoiceGenerateDays: z.number().int().min(1).max(30).optional(),
+  pppoeAutoTerminateDays: z.number().int().min(0).max(365).optional(),
+  invoiceMaxReminders: z.number().int().min(0).max(30).optional(),
   portalEnabled: z.boolean().optional(),
   portalBuyEnabled: z.boolean().optional(),
   aiEnabled: z.boolean().optional(),

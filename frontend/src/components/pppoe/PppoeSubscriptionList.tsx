@@ -41,7 +41,9 @@ export function PppoeSubscriptionList() {
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Network className="w-5 h-5 text-blue-600" /> {sub.username}
                   </CardTitle>
-                  {isSuspended ? (
+                  {sub.status === 'TERMINATED' ? (
+                    <Badge variant="secondary">Dihentikan</Badge>
+                  ) : isSuspended ? (
                     <Badge variant="destructive">Ditangguhkan</Badge>
                   ) : isDueSoon ? (
                     <Badge variant="outline" className="text-orange-500 border-orange-500">Segera Jatuh Tempo</Badge>

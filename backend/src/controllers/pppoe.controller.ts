@@ -176,7 +176,51 @@ export const pppoeController = {
     res.json({ success: true, data: subs });
   },
 
+  /** Hentikan langganan (manual): tagihan tertunda dibatalkan, akun router dinonaktifkan */
+  async terminateSubscription(req: Request, res: Response) {
+    const { reason } = z
+      .object({ reason: z.string().trim().min(1, 'Alasan wajib diisi').max(191) })
+      .parse({ reason: req.body?.reason ?? 'Dihentikan oleh admin' });
+    const result = await pppoeService.terminateSubscription(req.params.id, reason);
+    await audit(req, {
+      action: 'pppoe_subscription.terminate',
+      entity: 'pppoe_subscription',
+      entityId: req.params.id,
+      meta: { username: result.username, reason, cancelledInvoices: result.cancelledInvoices },
+    });
+    res.json({ success: true, data: result, message: `Langganan ${result.username} dihentikan` });
+  },
+
+  /** Hapus langganan permanen (user di router + record) */
+  async deleteSubscription(req: Request, res: Response) {
+    const result = await pppoeService.deleteSubscription(req.params.id);
+    await audit(req, {
+      action: 'pppoe_subscription.delete',
+      entity: 'pppoe_subscription',
+      entityId: req.params.id,
+      meta: { username: result.username },
+    });
+    res.json({ success: true, data: result, message: `Langganan ${result.username} dihapus` });
+  },
+
+  /** Aktifkan ulang langganan yang ditangguhkan/dihentikan */
+  async reactivateSubscription(req: Request, res: Response) {
+    const result = await pppoeService.reactivateSubscription(req.params.id);
+    await audit(req, {
+      action: 'pppoe_subscription.reactivate',
+      entity: 'pppoe_subscription',
+      entityId: req.params.id,
+      meta: { username: result.username, dueDate: result.dueDate },
+    });
+    res.json({ success: true, data: result, message: `Langganan ${result.username} aktif kembali` });
+  },
+
   // ===== Cron (Admin trigger manual) =====
+  /** Jalankan auto-terminate sekarang ( untuk uji / tanpa menunggu cron ) */
+  async triggerAutoTerminate(_req: Request, res: Response) {
+    const result = await pppoeService.autoTerminateOverdue();
+    res.json({ success: true, data: result });
+  },
   async triggerSuspend(_req: Request, res: Response) {
     const result = await pppoeService.suspendExpired();
     res.json({ success: true, data: result });

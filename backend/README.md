@@ -213,7 +213,11 @@ Kunci setting: `voucherCleanupEnabled` (aktif/nonaktif pembersihan), `voucherCle
 | GET | `/subscriptions/all` | ADMIN | Semua langganan |
 | GET | `/subscriptions` | (auth) | Langganan sendiri |
 | GET | `/subscriptions/:id` | pemilik/ADMIN | Detail |
+| POST | `/subscriptions/:id/terminate` | ADMIN | **Hentikan langganan** (body `{ reason }`): akun di router dinonaktifkan, semua tagihan & transaksi PENDING dibatalkan → reminder WA berhenti; status `TERMINATED`, record tetap ada |
+| POST | `/subscriptions/:id/reactivate` | ADMIN | Aktifkan ulang langganan yang ditangguhkan/dihentikan (akun router diaktifkan, masa aktif baru satu periode dari sekarang) |
+| DELETE | `/subscriptions/:id` | ADMIN | **Hapus permanen**: user dihapus dari router + record DB (riwayat transaksi tetap disimpan) |
 | POST | `/cron/suspend`, `/cron/reminder` | ADMIN | Trigger manual auto-suspend/reminder |
+| POST | `/cron/auto-terminate` | ADMIN | Jalankan auto-terminate sekarang (lihat pengaturan `pppoeAutoTerminateDays`) |
 
 ### MikroTik — `/admin/mikrotik` (ADMIN)
 `GET /ping`, `GET/POST /profiles`, `POST /users`, `POST /users/:username/disable|enable`, `DELETE /users/:username`, `GET /sessions`.
@@ -246,6 +250,10 @@ Percakapan 2 arah. Aturan pasangan: customer↔admin, reseller↔admin, customer
 
 ### Tagihan PPPoE — `/invoices` (auth)
 Tagihan bulanan otomatis untuk langganan PPPoE (dibuat cron harian mendekati jatuh tempo, horizon diatur `invoiceGenerateDays`).
+
+**Pengingat tagihan tidak tanpa batas.** Cron harian 08:00 (`invoiceService.remindUnpaid`) hanya mengingatkan tagihan `PENDING` yang: (a) langganannya **bukan** `TERMINATED`, dan (b) belum mencapai `invoiceMaxReminders` (bawaan 4; 0 = tanpa batas). Setiap pengingat yang benar-benar terkirim menaikkan `PppoeInvoice.remindCount`. Pengingat massal manual ("Reminder WA Tertunggak") juga melewati langganan `TERMINATED`.
+
+**Langganan berhenti otomatis** — cron harian 05:20 (`pppoeService.autoTerminateOverdue`): langganan yang lewat jatuh tempo lebih dari `pppoeAutoTerminateDays` hari (bawaan 30; 0 = mati) dihentikan seperti halnya dihentikan admin, dengan alasan "Tidak dibayar lebih dari N hari setelah jatuh tempo". Pembayaran perpanjangan/pelunasan setelahnya otomatis mengaktifkan kembali langganan.
 
 | Method | Path | Akses | Keterangan |
 |---|---|---|---|

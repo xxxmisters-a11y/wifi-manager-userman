@@ -29,6 +29,9 @@ enum PppoeStatus {
   ACTIVE
   EXPIRED
   SUSPENDED
+  // Dihentikan permanen (manual oleh admin / otomatis karena tak dibayar): tagihan dibatalkan,
+  // akun di router dinonaktifkan, tidak ada lagi reminder.
+  TERMINATED
 }
 
 enum TransactionStatus {
@@ -187,6 +190,8 @@ model PppoeSubscription {
   dueDate        DateTime
   status         PppoeStatus @default(ACTIVE)
   suspendedAt    DateTime?
+  terminatedAt   DateTime?
+  terminationReason String?
   activatedAt    DateTime    @default(now())
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
@@ -244,7 +249,8 @@ model Transaction {
   // Pembeli tamu dari portal publik (tanpa akun)
   guestName       String?
   guestPhone      String?
-  pppoeSub        PppoeSubscription? @relation(fields: [pppoeSubId], references: [id])
+  // Langganan dihapus admin → riwayat transaksi tetap disimpan (pppoeSubId = null)
+  pppoeSub        PppoeSubscription? @relation(fields: [pppoeSubId], references: [id], onDelete: SetNull)
 
   @@index([status, expiresAt])
   @@index([userId])
@@ -336,6 +342,9 @@ model PppoeInvoice {
   status         TransactionStatus @default(PENDING)
   dueDate        DateTime
   paidAt         DateTime?
+  // Berapa kali pengingat WA terkirim untuk tagihan ini (dibatasi invoiceMaxReminders)
+  remindCount    Int         @default(0)
+  lastRemindedAt DateTime?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
